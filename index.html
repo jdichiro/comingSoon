@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Coming Soon — Obsession Pizza</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red: #e8000d;
+      --red-glow: #ff2020;
+      --red-dim: #7a0008;
+      --white: #ffffff;
+      --off-white: #d4c8c8;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #0a0000;
+      font-family: 'Montserrat', sans-serif;
+      color: var(--white);
+    }
+
+    /* Full-screen background image */
+    .bg {
+      position: fixed;
+      inset: 0;
+      background: url('ComingSoon.jpg') center center / cover no-repeat;
+      z-index: 0;
+    }
+
+    /* Dark overlay to allow content on top */
+    .bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.55) 100%);
+    }
+
+    /* Scanline texture overlay */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.04) 2px,
+        rgba(0,0,0,0.04) 4px
+      );
+    }
+
+    /* Main content */
+    .content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100vh;
+      padding-bottom: 10vh;
+      gap: 0;
+    }
+
+    /* Tagline above */
+    .tagline {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: clamp(0.7rem, 1.5vw, 1rem);
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: var(--off-white);
+      opacity: 0;
+      animation: fadeUp 1s ease 0.5s forwards;
+      margin-bottom: 2.5rem;
+    }
+
+    /* Logo area — replaces the original logo at bottom */
+    .logo-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.9s forwards;
+      margin-bottom: 2.5rem;
+    }
+
+    .logo-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      letter-spacing: 0.12em;
+      color: var(--white);
+      text-shadow:
+        0 0 20px rgba(232,0,13,0.6),
+        0 0 60px rgba(232,0,13,0.3);
+    }
+
+    .logo-sub {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: clamp(0.55rem, 1.1vw, 0.75rem);
+      letter-spacing: 0.6em;
+      text-transform: uppercase;
+      color: var(--off-white);
+    }
+
+    /* Divider */
+    .divider {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--red-glow), transparent);
+      margin: 0.8rem 0;
+      opacity: 0;
+      animation: fadeIn 1s ease 1.2s forwards;
+      box-shadow: 0 0 8px var(--red-glow);
+    }
+
+    /* Notify section */
+    .notify {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      opacity: 0;
+      animation: fadeUp 1s ease 1.3s forwards;
+    }
+
+    .notify p {
+      font-size: clamp(0.65rem, 1.2vw, 0.8rem);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--off-white);
+      font-weight: 300;
+    }
+
+    .email-form {
+      display: flex;
+      gap: 0;
+      width: clamp(280px, 40vw, 420px);
+    }
+
+    .email-form input {
+      flex: 1;
+      padding: 0.75rem 1.2rem;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(232,0,13,0.4);
+      border-right: none;
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      outline: none;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    .email-form input::placeholder {
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 0.15em;
+      font-size: 0.72rem;
+    }
+
+    .email-form input:focus {
+      background: rgba(232,0,13,0.08);
+      border-color: var(--red-glow);
+    }
+
+    .email-form button {
+      padding: 0.75rem 1.4rem;
+      background: var(--red);
+      border: 1px solid var(--red);
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    .email-form button:hover {
+      background: var(--red-glow);
+      box-shadow: 0 0 20px rgba(255,32,32,0.5);
+    }
+
+    /* Success message */
+    .success-msg {
+      display: none;
+      font-size: 0.78rem;
+      letter-spacing: 0.2em;
+      color: var(--red-glow);
+      text-transform: uppercase;
+      text-shadow: 0 0 12px rgba(255,32,32,0.5);
+    }
+
+    /* Social links */
+    .socials {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 0.5rem;
+      opacity: 0;
+      animation: fadeIn 1s ease 1.8s forwards;
+    }
+
+    .socials a {
+      color: rgba(255,255,255,0.4);
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .socials a:hover {
+      color: var(--red-glow);
+    }
+
+    /* Neon flicker on logo */
+    @keyframes flicker {
+      0%, 95%, 100% { opacity: 1; }
+      96% { opacity: 0.85; }
+      97% { opacity: 1; }
+      98% { opacity: 0.9; }
+      99% { opacity: 1; }
+    }
+
+    .logo-name {
+      animation: flicker 8s infinite 3s;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .email-form { width: 90vw; }
+      .content { padding-bottom: 8vh; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg"></div>
+  <div class="scanlines"></div>
+
+  <div class="content">
+    <p class="tagline">Something delicious is on the way</p>
+
+    <div class="logo-block">
+      <div class="logo-name">Obsession</div>
+      <div class="logo-sub">Pizza &nbsp;&bull;&nbsp; Coffee &nbsp;&bull;&nbsp; Gelato</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="notify">
+      <p>Be the first to know</p>
+      <div class="email-form">
+        <input type="email" id="emailInput" placeholder="your@email.com" />
+        <button onclick="handleSubmit()">Notify Me</button>
+      </div>
+      <p class="success-msg" id="successMsg">✓ &nbsp; You're on the list</p>
+    </div>
+
+    <div class="socials">
+      <a href="#">Instagram</a>
+      <a href="#">Facebook</a>
+      <a href="#">Order Online</a>
+    </div>
+  </div>
+
+  <script>
+    function handleSubmit() {
+      const input = document.getElementById('emailInput');
+      const msg = document.getElementById('successMsg');
+      if (input.value && input.value.includes('@')) {
+        input.parentElement.style.display = 'none';
+        msg.style.display = 'block';
+      } else {
+        input.style.borderColor = '#ff2020';
+        input.style.boxShadow = '0 0 10px rgba(255,32,32,0.4)';
+        setTimeout(() => {
+          input.style.borderColor = '';
+          input.style.boxShadow = '';
+        }, 1000);
+      }
+    }
+
+    document.getElementById('emailInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleSubmit();
+    });
+  </script>
+
+</body>
+</html>
